@@ -1,0 +1,32 @@
+---
+import type { App } from '../data/apps';
+
+interface Props {
+  app: App;
+  size?: number;
+}
+
+const { app, size = 72 } = Astro.props;
+---
+
+{
+  app.icon && (
+    <img
+      class="app-icon"
+      src={app.icon.src}
+      width={size}
+      height={size}
+      alt=""
+      decoding="async"
+      style={`width:${size / 16}rem`}
+    />
+  )
+}
+
+<style>
+  .app-icon {
+    aspect-ratio: 1;
+    border-radius: 22.5%;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+</style>

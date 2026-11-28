@@ -1,0 +1,485 @@
+---
+// Justified photo grid with category filters and a full-screen viewer.
+// Photos come from src/lib/photos.ts (which reads src/assets/photos/).
+import { getImage } from 'astro:assets';
+import { photos, categories } from '../lib/photos';
+
+const items = await Promise.all(
+  photos.map(async (photo, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    if (!photo.image) return { ...photo, n };
+    const { image } = photo;
+    const [small, medium, large] = await Promise.all(
+      [480, 960, 2400].map((width) =>
+        getImage({
+          src: image,
+          width: Math.min(width, image.width),
+          format: 'webp',
+          quality: width > 1000 ? 86 : 78,
+        }),
+      ),
+    );
+    return { ...photo, n, small, medium, large };
+  }),
+);
+---
+
+<div class="gallery" data-gallery>
+  <div class="filters" role="group" aria-label="Filter photographs by category">
+    <button type="button" data-filter="all" aria-pressed="true">
+      All <span>{photos.length}</span>
+    </button>
+    {
+      categories.map((category) => (
+        <button type="button" data-filter={category.id} aria-pressed="false">
+          {category.label} <span>{category.count}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <ul class="grid">
+    {
+      items.map((photo) => (
+        <li class="frame" data-category={photo.categoryId} style={`--r:${photo.ratio.toFixed(4)}`}>
+          <a
+            id={photo.id}
+            href={'large' in photo ? photo.large.src : `#${photo.id}`}
+            data-photo
+            data-title={photo.title}
+            data-meta={[photo.category, photo.location].filter(Boolean).join(' · ')}
+            data-caption={photo.caption}
+            data-ratio={photo.ratio.toFixed(4)}
+            data-tone={photo.tone}
+          >
+            {'medium' in photo ? (
+              <img
+                src={photo.medium.src}
+                srcset={`${photo.small.src} 480w, ${photo.medium.src} 960w`}
+                sizes="(min-width: 60rem) 32vw, 60vw"
+                width={Math.round(600 * photo.ratio)}
+                height="600"
+                alt={photo.caption ?? photo.title}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="ph" style={`--tone:${photo.tone}`}>
+                <span class="label">{photo.title}</span>
+              </span>
+            )}
+            <span class="cap label">
+              {photo.n} · {photo.title}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog class="viewer" data-viewer aria-label="Photograph viewer">
+    <div class="viewer__bar">
+      <span class="label" data-count></span>
+      <button type="button" class="viewer__btn" data-close>Close <kbd>Esc</kbd></button>
+    </div>
+    <button type="button" class="viewer__nav viewer__nav--prev" data-prev aria-label="Previous photograph">←</button>
+    <figure class="viewer__figure">
+      <div class="viewer__stage" data-stage></div>
+      <figcaption>
+        <span class="viewer__title" data-title></span>
+        <span class="label" data-meta></span>
+        <span class="viewer__caption" data-caption></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="viewer__nav viewer__nav--next" data-next aria-label="Next photograph">→</button>
+  </dialog>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const frames = [...root.querySelectorAll<HTMLElement>('.frame')];
+    const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const viewer = root.querySelector<HTMLDialogElement>('[data-viewer]')!;
+    const stage = viewer.querySelector<HTMLElement>('[data-stage]')!;
+    const count = viewer.querySelector<HTMLElement>('[data-count]')!;
+    const title = viewer.querySelector<HTMLElement>('[data-title]')!;
+    const meta = viewer.querySelector<HTMLElement>('[data-meta]')!;
+    const caption = viewer.querySelector<HTMLElement>('[data-caption]')!;
+
+    const visible = () =>
+      frames.filter((frame) => !frame.hidden).map((frame) => frame.querySelector<HTMLAnchorElement>('[data-photo]')!);
+    let current = 0;
+
+    // ----- Filters -----
+    const applyFilter = (id: string) => {
+      const update = () => {
+        frames.forEach((frame) => (frame.hidden = id !== 'all' && frame.dataset.category !== id));
+        filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === id)));
+      };
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        doc.startViewTransition(update);
+      } else {
+        update();
+      }
+    };
+    filters.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.filter!)));
+
+    // ----- Viewer -----
+    const show = (index: number) => {
+      const list = visible();
+      if (!list.length) return;
+      current = (index + list.length) % list.length;
+      const link = list[current];
+      const isPlaceholder = link.getAttribute('href')!.startsWith('#');
+
+      stage.replaceChildren();
+      if (isPlaceholder) {
+        const block = document.createElement('div');
+        block.className = 'viewer__ph';
+        block.style.setProperty('--r', link.dataset.ratio!);
+        block.style.setProperty('--tone', link.dataset.tone ?? '0');
+        stage.append(block);
+      } else {
+        const image = new Image();
+        image.alt = link.dataset.caption || link.dataset.title || '';
+        image.src = link.href;
+        stage.append(image);
+        // Warm the next frame so stepping through feels instant.
+        const next = list[(current + 1) % list.length];
+        if (!next.getAttribute('href')!.startsWith('#')) new Image().src = next.href;
+      }
+
+      count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+      title.textContent = link.dataset.title ?? '';
+      meta.textContent = link.dataset.meta ?? '';
+      caption.textContent = link.dataset.caption ?? '';
+      history.replaceState(null, '', `#${link.id}`);
+    };
+
+    const open = (link: HTMLAnchorElement) => {
+      const index = visible().indexOf(link);
+      if (index < 0) return;
+      if (!viewer.open) viewer.showModal();
+      show(index);
+    };
+
+    root.querySelectorAll<HTMLAnchorElement>('[data-photo]').forEach((link) =>
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        open(link);
+      }),
+    );
+
+    viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+    viewer.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
+    viewer.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1));
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer || event.target === stage) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      history.replaceState(null, '', location.pathname + location.search);
+      visible()[current]?.focus({ preventScroll: true });
+    });
+    viewer.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+
+    // Swipe left / right on touch screens.
+    let startX = 0;
+    viewer.addEventListener('pointerdown', (event) => (startX = event.clientX));
+    viewer.addEventListener('pointerup', (event) => {
+      const distance = event.clientX - startX;
+      if (event.pointerType !== 'mouse' && Math.abs(distance) > 60) show(current + (distance < 0 ? 1 : -1));
+    });
+
+    // Open straight to a photograph when the address has its id.
+    const wanted = location.hash && root.querySelector<HTMLAnchorElement>(`[data-photo]${location.hash}`);
+    if (wanted) open(wanted);
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+    margin-bottom: var(--s-3);
+  }
+
+  .filters button {
+    padding: 0.3rem 0;
+    border: 0;
+    border-bottom: 1.5px solid transparent;
+    background: none;
+    font-weight: 500;
+    color: var(--fg-soft);
+    transition:
+      color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease);
+  }
+
+  .filters button span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    vertical-align: super;
+  }
+
+  .filters button:hover,
+  .filters button[aria-pressed='true'] {
+    color: var(--fg);
+  }
+
+  .filters button[aria-pressed='true'] {
+    border-color: var(--brand);
+  }
+
+  .grid {
+    --row: clamp(9rem, 4rem + 15vw, 19rem);
+    --gap: clamp(0.35rem, 0.8vw, 0.75rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Soaks up spare room on the last row so those frames keep their height. */
+  .grid::after {
+    content: '';
+    flex: 100000 1 0;
+  }
+
+  .frame {
+    flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--row));
+    aspect-ratio: var(--r);
+    min-width: 0;
+  }
+
+  .frame[hidden] {
+    display: none;
+  }
+
+  .frame a {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--bg-2);
+    text-decoration: none;
+    scroll-margin-top: 6rem;
+  }
+
+  .frame img,
+  .ph {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+
+  .frame a:hover img {
+    transform: scale(1.035);
+  }
+
+  .ph {
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--brand) calc(7% + var(--tone) * 15%), var(--bg-2));
+  }
+
+  .ph .label {
+    color: color-mix(in srgb, var(--brand) 55%, transparent);
+  }
+
+  .cap {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.5rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 3px;
+    background: rgb(12 16 13 / 0.72);
+    color: #fdf5e9;
+    opacity: 0;
+    translate: 0 0.3rem;
+    transition:
+      opacity var(--dur) var(--ease),
+      translate var(--dur) var(--ease);
+  }
+
+  .frame a:has(.ph) .cap {
+    display: none;
+  }
+
+  .frame a:hover .cap,
+  .frame a:focus-visible .cap {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* ---------- Viewer ---------- */
+
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #0b0e0c;
+    color: #fdf5e9;
+    overflow: hidden;
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    animation: viewer-in 0.35s var(--ease);
+  }
+
+  .viewer::backdrop {
+    background: #0b0e0c;
+  }
+
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .viewer .label {
+    color: rgb(253 245 233 / 0.62);
+  }
+
+  .viewer__bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem clamp(1rem, 3vw, 1.75rem);
+  }
+
+  .viewer__btn,
+  .viewer__nav {
+    border: 0;
+    background: none;
+    color: inherit;
+    border-radius: 999px;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .viewer__btn {
+    padding: 0.4rem 0.8rem;
+    font-weight: 500;
+  }
+
+  .viewer__btn kbd {
+    margin-left: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    opacity: 0.6;
+  }
+
+  .viewer__nav {
+    align-self: center;
+    width: 3rem;
+    height: 3rem;
+    margin-inline: clamp(0.25rem, 1.5vw, 1.25rem);
+    font-size: 1.3rem;
+  }
+
+  .viewer__btn:hover,
+  .viewer__nav:hover {
+    background: rgb(253 245 233 / 0.12);
+  }
+
+  .viewer__figure {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* Definite tracks so the image's max-height: 100% resolves against the stage. */
+  .viewer__stage {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-height: 0;
+  }
+
+  .viewer__stage :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    animation: viewer-in 0.4s var(--ease);
+  }
+
+  .viewer__stage :global(.viewer__ph) {
+    aspect-ratio: var(--r);
+    height: min(100%, 70vw / var(--r));
+    max-width: 100%;
+    border-radius: 3px;
+    background: color-mix(in srgb, #fdf5e9 calc(10% + var(--tone) * 14%), #0b0e0c);
+    animation: viewer-in 0.4s var(--ease);
+  }
+
+  .viewer figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.3rem 1rem;
+    padding: 1rem 0.5rem 1.4rem;
+    text-align: center;
+  }
+
+  .viewer__title {
+    font-weight: 600;
+  }
+
+  .viewer__caption {
+    flex-basis: 100%;
+    color: rgb(253 245 233 / 0.75);
+    font-size: var(--t-sm);
+  }
+
+  .viewer__caption:empty {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .viewer[open] {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .viewer__figure {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .viewer__nav {
+      grid-row: 3;
+      margin-bottom: 1rem;
+    }
+
+    .viewer__nav--prev {
+      justify-self: end;
+    }
+
+    .viewer__nav--next {
+      justify-self: start;
+    }
+  }
+</style>

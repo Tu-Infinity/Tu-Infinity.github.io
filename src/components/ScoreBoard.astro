@@ -1,0 +1,359 @@
+---
+// A small working scoreboard in the spirit of Count Up:
+// tap to score, undo and redo, and try a few themes.
+interface Props {
+  players?: number;
+}
+
+const { players = 2 } = Astro.props;
+const start = [7, 2, 12, 5, 9, 3].slice(0, players);
+
+// Theme names come from the app; the colours here are approximations.
+const themes = [
+  { id: 'dark', name: 'Dark Mode', swatch: '#151a21' },
+  { id: 'paper', name: 'Paper Light', swatch: '#f4efe6' },
+  { id: 'gameboy', name: 'Gameboy Green', swatch: '#8bac0f' },
+  { id: 'synthwave', name: 'Synthwave 80s', swatch: '#ff4d9d' },
+  { id: 'gold', name: 'Midnight Gold', swatch: '#e9c46a' },
+];
+---
+
+<div class="sb" data-scoreboard data-theme="dark" data-start={JSON.stringify(start)}>
+  <div class="bar">
+    <div class="tools">
+      <button type="button" data-undo aria-label="Undo" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+      </button>
+      <button type="button" data-redo aria-label="Redo" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg>
+      </button>
+    </div>
+    <span class="label">Try it</span>
+    <button type="button" class="reset" data-reset>Reset</button>
+  </div>
+
+  <div class="grid" style={`--cols:${players > 2 ? 2 : 1}`}>
+    {
+      start.map((score, i) => (
+        <div class="tile" style={`--pc:var(--p${i + 1})`}>
+          <span class="name">Person {i + 1}</span>
+          <output class="score" data-score={i}>
+            {score}
+          </output>
+          <div class="btns">
+            <button type="button" data-player={i} data-delta="-1" aria-label={`Person ${i + 1} minus one`}>
+              −1
+            </button>
+            <button type="button" data-player={i} data-delta="5" aria-label={`Person ${i + 1} plus five`}>
+              +5
+            </button>
+            <button type="button" data-player={i} data-delta="1" aria-label={`Person ${i + 1} plus one`}>
+              +1
+            </button>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="themes" role="group" aria-label="Scoreboard theme">
+    {
+      themes.map((theme, i) => (
+        <button
+          type="button"
+          data-theme-btn={theme.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          title={theme.name}
+          style={`--sw:${theme.swatch}`}
+        >
+          <span class="visually-hidden">{theme.name}</span>
+        </button>
+      ))
+    }
+    <span class="label theme-name" data-theme-name>{themes[0].name}</span>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-scoreboard]')) {
+    const start: number[] = JSON.parse(root.dataset.start ?? '[]');
+    const outputs = [...root.querySelectorAll<HTMLOutputElement>('[data-score]')];
+    const undo = root.querySelector<HTMLButtonElement>('[data-undo]')!;
+    const redo = root.querySelector<HTMLButtonElement>('[data-redo]')!;
+    const themeName = root.querySelector<HTMLElement>('[data-theme-name]')!;
+
+    let history: number[][] = [start.slice()];
+    let cursor = 0;
+
+    const render = (changed = -1) => {
+      history[cursor].forEach((value, i) => {
+        outputs[i].textContent = String(value).replace('-', '−');
+      });
+      undo.disabled = cursor === 0;
+      redo.disabled = cursor === history.length - 1;
+      if (changed >= 0) {
+        const el = outputs[changed];
+        el.classList.remove('bump');
+        void el.offsetWidth;
+        el.classList.add('bump');
+      }
+    };
+
+    const push = (next: number[], changed = -1) => {
+      history = history.slice(0, cursor + 1);
+      history.push(next);
+      cursor = history.length - 1;
+      render(changed);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-delta]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const player = Number(button.dataset.player);
+        const next = history[cursor].slice();
+        next[player] += Number(button.dataset.delta);
+        push(next, player);
+      }),
+    );
+
+    undo.addEventListener('click', () => {
+      if (cursor > 0) cursor -= 1;
+      render();
+    });
+
+    redo.addEventListener('click', () => {
+      if (cursor < history.length - 1) cursor += 1;
+      render();
+    });
+
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      push(start.map(() => 0));
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-theme-btn]').forEach((button) =>
+      button.addEventListener('click', () => {
+        root.dataset.theme = button.dataset.themeBtn;
+        themeName.textContent = button.title;
+        root
+          .querySelectorAll('[data-theme-btn]')
+          .forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      }),
+    );
+  }
+</script>
+
+<style>
+  .sb {
+    --sb-bg: #0c0f14;
+    --sb-tile: #141920;
+    --sb-fg: #f2f5f7;
+    --sb-btn: #222a33;
+    --p1: #ff5757;
+    --p2: #22d3ee;
+    --p3: #34d399;
+    --p4: #facc15;
+    --p5: #a78bfa;
+    --p6: #fb7185;
+
+    display: grid;
+    gap: 0.7rem;
+    padding: 0.8rem;
+    border-radius: 1.6rem;
+    background: var(--sb-bg);
+    color: var(--sb-fg);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease);
+  }
+
+  .sb[data-theme='paper'] {
+    --sb-bg: #f4efe6;
+    --sb-tile: #fffdf8;
+    --sb-fg: #1d1b18;
+    --sb-btn: #e9e2d5;
+    --p1: #d64545;
+    --p2: #1c8fb8;
+    --p3: #2e9e6b;
+    --p4: #c7961a;
+  }
+
+  .sb[data-theme='gameboy'] {
+    --sb-bg: #0f380f;
+    --sb-tile: #1e4d1e;
+    --sb-fg: #9bbc0f;
+    --sb-btn: #306230;
+    --p1: #9bbc0f;
+    --p2: #8bac0f;
+    --p3: #9bbc0f;
+    --p4: #8bac0f;
+  }
+
+  .sb[data-theme='synthwave'] {
+    --sb-bg: #1a0b2e;
+    --sb-tile: #24103f;
+    --sb-fg: #fde047;
+    --sb-btn: #34185a;
+    --p1: #ff4d9d;
+    --p2: #22d3ee;
+    --p3: #a78bfa;
+    --p4: #fb923c;
+  }
+
+  .sb[data-theme='gold'] {
+    --sb-bg: #0b0b0f;
+    --sb-tile: #14141b;
+    --sb-fg: #e9c46a;
+    --sb-btn: #22222c;
+    --p1: #e9c46a;
+    --p2: #c9a24a;
+    --p3: #e9c46a;
+    --p4: #c9a24a;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.3rem;
+  }
+
+  .bar .label,
+  .themes .label {
+    color: color-mix(in srgb, var(--sb-fg) 62%, transparent);
+  }
+
+  .tools {
+    display: flex;
+    gap: 0.2rem;
+  }
+
+  .tools button,
+  .reset {
+    border: 0;
+    background: none;
+    border-radius: 0.6rem;
+    padding: 0.35rem 0.5rem;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .tools button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .tools button:not(:disabled):hover,
+  .reset:hover {
+    background: var(--sb-btn);
+  }
+
+  .tools svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .tile {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.8rem 0.5rem 0.5rem;
+    border: 2px solid var(--pc);
+    border-radius: 1rem;
+    background: var(--sb-tile);
+    transition:
+      background-color 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+
+  .name {
+    padding: 0.15rem 0.7rem;
+    border: 1.5px solid var(--pc);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--pc) 22%, transparent);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .score {
+    display: block;
+    font-size: clamp(2.6rem, 2rem + 3vw, 4rem);
+    font-weight: 800;
+    font-stretch: 90%;
+    line-height: 1.15;
+  }
+
+  .score.bump {
+    animation: bump 0.28s var(--ease);
+  }
+
+  @keyframes bump {
+    40% {
+      transform: scale(1.14);
+    }
+  }
+
+  .btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .btns button {
+    border: 0;
+    border-radius: 0.55rem;
+    padding: 0.55rem 0;
+    background: var(--sb-btn);
+    color: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: transform 0.15s var(--ease);
+  }
+
+  .btns button:active {
+    transform: scale(0.94);
+  }
+
+  .themes {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.15rem 0.3rem 0.1rem;
+  }
+
+  .themes button {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--sb-fg) 30%, transparent);
+    background: var(--sw);
+    padding: 0;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .themes button:hover {
+    transform: scale(1.12);
+  }
+
+  .themes button[aria-pressed='true'] {
+    border-color: var(--sb-fg);
+    box-shadow: 0 0 0 2px var(--sb-bg), 0 0 0 3.5px var(--sb-fg);
+  }
+
+  .theme-name {
+    margin-left: auto;
+  }
+</style>

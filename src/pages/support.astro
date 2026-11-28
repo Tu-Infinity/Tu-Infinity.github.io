@@ -1,0 +1,246 @@
+---
+import Base from '../layouts/Base.astro';
+import AppIcon from '../components/AppIcon.astro';
+import Mascot from '../components/Mascot.astro';
+import { apps } from '../data/apps';
+import { site } from '../data/site';
+
+const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: apps.flatMap((app) =>
+    app.faq.map((item) => ({
+      '@type': 'Question',
+      name: `${app.name}: ${item.q}`,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  ),
+};
+---
+
+<Base
+  title="Contact & Support"
+  description={`Help, bug reports and contact details for ${site.name} apps.`}
+  jsonLd={jsonLd}
+>
+  <section class="wrap intro">
+    <p class="label label--brand" data-reveal>Contact & support</p>
+    <h1 class="display display--3xl" data-reveal style="--i:1">Write to me.</h1>
+    <p class="lede soft" data-reveal style="--i:2">
+      Stuck, found a bug, or have an idea for one of the apps? Email is the best way to reach me.
+    </p>
+    <a class="email" href={mailto(`${site.name} support`)} data-reveal style="--i:3">{site.email}</a>
+    <Mascot pose="question" bubble="Stuck? Tell Tu." class="intro__chan" data-reveal style="--i:3" />
+  </section>
+
+  <section class="wrap tips" data-reveal>
+    <p class="label">A helpful bug report says</p>
+    <ol>
+      <li>Which app, and its version if you know it</li>
+      <li>Your phone model and Android version</li>
+      <li>What you did, what you expected, and what happened instead</li>
+      <li>A screenshot or screen recording, if you have one</li>
+    </ol>
+  </section>
+
+  <section class="wrap apps">
+    {
+      apps.map((app) => (
+        <article class="app" id={app.slug} data-reveal>
+          <header>
+            <AppIcon app={app} size={56} />
+            <div>
+              <h2 class="display display--xl">{app.name}</h2>
+              <p class="label">
+                {app.category} · {app.platform}
+              </p>
+            </div>
+          </header>
+
+          <div class="app__body">
+            <div class="faq">
+              {app.faq.map((item) => (
+                <details>
+                  <summary>{item.q}</summary>
+                  <p class="soft">{item.a}</p>
+                </details>
+              ))}
+            </div>
+
+            <ul class="links">
+              <li><a class="arrow" href={mailto(`${app.name} support`)}>Email about {app.name}</a></li>
+              <li><a class="arrow" href={`/apps/${app.slug}/`}>App page</a></li>
+              <li><a class="arrow" href={app.playUrl} rel="noopener">Google Play listing</a></li>
+              <li><a class="arrow" href={`/privacy/${app.slug}/`}>Privacy policy</a></li>
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="wrap other" data-reveal>
+    <p class="label">Everything else</p>
+    <p class="other__text">
+      For privacy or data requests, email the address above and name the app. For news about the
+      apps, follow{' '}
+      <a href={site.links.x} rel="noopener me">@Tu_Infinity_App on X</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    position: relative;
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-4);
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  /* She stands on the rule under the intro. */
+  .intro :global(.intro__chan) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    --mascot-h: clamp(8rem, 5rem + 9vw, 13rem);
+  }
+
+  @media (max-width: 62rem) {
+    .intro :global(.intro__chan) {
+      position: static;
+      justify-self: end;
+      margin-bottom: calc(-1 * var(--s-4));
+      --mascot-h: 8.5rem;
+    }
+  }
+
+  .email {
+    font-size: clamp(1.25rem, 0.7rem + 3vw, 3rem);
+    font-weight: 700;
+    font-stretch: 85%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--brand);
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+  }
+
+  .tips {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+    gap: var(--s-3);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .tips ol {
+    margin: 0;
+    padding-left: 1.3em;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .tips li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    color: var(--brand);
+  }
+
+  .app {
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+
+  .app header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: var(--s-3);
+  }
+
+  .app__body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  details {
+    border-top: 1px solid var(--line);
+  }
+
+  details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--brand);
+    transition: rotate var(--dur) var(--ease);
+  }
+
+  details[open] summary::after {
+    rotate: 45deg;
+  }
+
+  details p {
+    padding-bottom: 1.2rem;
+    max-width: 38em;
+  }
+
+  .links {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+
+  .other {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .other__text {
+    font-size: var(--t-lg);
+    line-height: 1.45;
+    max-width: 34em;
+  }
+
+  .other a {
+    color: var(--brand);
+  }
+
+  @media (max-width: 48rem) {
+    .tips,
+    .other,
+    .app__body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

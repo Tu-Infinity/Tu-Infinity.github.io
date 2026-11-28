@@ -1,0 +1,203 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import AppIcon from '../../components/AppIcon.astro';
+import PlayButton from '../../components/PlayButton.astro';
+import Mascot from '../../components/Mascot.astro';
+import { apps, themeStyle } from '../../data/apps';
+import { site } from '../../data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: apps.map((app, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: app.name,
+    url: new URL(`/apps/${app.slug}/`, Astro.site).href,
+  })),
+};
+---
+
+<Base
+  title="Apps"
+  description={`Android apps by ${site.name}: ${apps.map((app) => app.name).join(', ')}.`}
+  jsonLd={jsonLd}
+>
+  <section class="wrap intro">
+    <p class="label label--brand" data-reveal>Apps · {String(apps.length).padStart(2, '0')} published</p>
+    <h1 class="display display--3xl" data-reveal style="--i:1">Little apps.</h1>
+    <p class="lede soft" data-reveal style="--i:2">
+      Made by one person, for everyday life. Each one does a small job well and has a personality
+      of its own.
+    </p>
+  </section>
+
+  <section class="wrap list">
+    {
+      apps.map((app, i) => (
+        <div class="row-wrap" data-reveal>
+          {app.mascot?.standing && <Mascot app={app.slug} pose={app.mascot.standing} class="stander" decorative />}
+          <article class:list={['row', { 'row--flagship': app.flagship }]} style={themeStyle(app.theme)}>
+          <div class="row__copy">
+            <p class="label">
+              {String(i + 1).padStart(2, '0')} · {app.flagship ? 'Flagship · ' : ''}
+              {app.category}
+            </p>
+            <div class="row__id">
+              <AppIcon app={app} size={64} />
+              <div>
+                <h2 class="display display--xl">
+                  <a href={`/apps/${app.slug}/`}>{app.name}</a>
+                </h2>
+                <p class="soft">{app.tagline}</p>
+              </div>
+            </div>
+            <p class="row__summary">{app.summary}</p>
+            <ul class="row__points">
+              {app.features.slice(0, app.flagship ? 4 : 3).map((feature) => <li>{feature.title}</li>)}
+            </ul>
+            <div class="actions">
+              <PlayButton href={app.playUrl} name={app.name} />
+              <a class="arrow" href={`/apps/${app.slug}/`}>Details</a>
+            </div>
+          </div>
+
+          <a class="row__shots" href={`/apps/${app.slug}/`} tabindex="-1" aria-hidden="true">
+            {
+              app.screenshots.slice(0, app.flagship ? 3 : 2).map((shot) => (
+                <Image src={shot} alt="" widths={[240, 360, 480]} sizes="(min-width: 60rem) 13rem, 30vw" quality={78} />
+              ))
+            }
+          </a>
+          </article>
+        </div>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .list {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .row-wrap {
+    position: relative;
+  }
+
+  .row-wrap :global(.stander) {
+    position: absolute;
+    right: clamp(1.5rem, 6vw, 5rem);
+    bottom: calc(100% - 0.35rem);
+    z-index: 1;
+    --mascot-h: clamp(4.5rem, 3rem + 4vw, 6.5rem);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.5rem, 0.6rem + 4.2vw, 4rem);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .row__copy {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  .row__id {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .row__id a {
+    text-decoration: none;
+  }
+
+  .row__id a:hover {
+    color: var(--brand);
+  }
+
+  .row__summary {
+    max-width: 34em;
+    font-size: var(--t-lg);
+    line-height: 1.4;
+  }
+
+  .row__points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .row__points li {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--t-sm);
+    color: var(--fg-soft);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+
+  .row__shots {
+    display: flex;
+    gap: 0.75rem;
+    margin-block: -1rem;
+  }
+
+  .row__shots :global(img) {
+    width: clamp(7rem, 12vw, 12.5rem);
+    border-radius: 1rem;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 0.7s var(--ease);
+  }
+
+  .row__shots :global(img:nth-child(even)) {
+    translate: 0 1.75rem;
+  }
+
+  .row:hover .row__shots :global(img:nth-child(odd)) {
+    transform: translateY(-0.5rem);
+  }
+
+  .row:hover .row__shots :global(img:nth-child(even)) {
+    transform: translateY(0.5rem);
+  }
+
+  @media (max-width: 60rem) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .row__shots {
+      margin-block: 0 1.75rem;
+    }
+
+    .row__shots :global(img) {
+      width: 30%;
+      max-width: 11rem;
+    }
+  }
+</style>

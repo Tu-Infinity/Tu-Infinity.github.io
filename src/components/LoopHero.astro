@@ -1,0 +1,204 @@
+---
+// The brand motif made literal: one continuous line, two lobes, two doors.
+// Horizontal on wide screens, a vertical figure-eight on phones.
+import { apps } from '../data/apps';
+import { site } from '../data/site';
+
+const wide = {
+  box: '0 0 1200 440',
+  loop: 'M600 220C480 110 400 50 290 50C160 50 70 125 70 220C70 315 160 390 290 390C400 390 480 330 600 220C720 110 800 50 910 50C1040 50 1130 125 1130 220C1130 315 1040 390 910 390C800 390 720 330 600 220Z',
+  a: 'M600 220C480 110 400 50 290 50C160 50 70 125 70 220C70 315 160 390 290 390C400 390 480 330 600 220Z',
+  b: 'M600 220C720 110 800 50 910 50C1040 50 1130 125 1130 220C1130 315 1040 390 910 390C800 390 720 330 600 220Z',
+};
+
+const tall = {
+  box: '0 0 440 900',
+  loop: 'M220 450C110 360 50 300 50 215C50 120 125 50 220 50C315 50 390 120 390 215C390 300 330 360 220 450C110 540 50 600 50 685C50 780 125 850 220 850C315 850 390 780 390 685C390 600 330 540 220 450Z',
+  a: 'M220 450C110 360 50 300 50 215C50 120 125 50 220 50C315 50 390 120 390 215C390 300 330 360 220 450Z',
+  b: 'M220 450C110 540 50 600 50 685C50 780 125 850 220 850C315 850 390 780 390 685C390 600 330 540 220 450Z',
+};
+
+const count = String(apps.length).padStart(2, '0');
+---
+
+<div class="loop">
+  {
+    [
+      { shape: wide, cls: 'art art--wide' },
+      { shape: tall, cls: 'art art--tall' },
+    ].map(({ shape, cls }) => (
+      <svg class={cls} viewBox={shape.box} aria-hidden="true">
+        <path class="lobe lobe--a" d={shape.a} />
+        <path class="lobe lobe--b" d={shape.b} />
+        <path class="line" d={shape.loop} pathLength="1" />
+        <circle class="dot" r="8" style={`offset-path:path('${shape.loop}')`} />
+      </svg>
+    ))
+  }
+
+  <a class="door door--a" href="/apps/">
+    <span class="label">01 · {count} published</span>
+    <span class="door__name">Apps</span>
+    <span class="door__note">Little Android apps</span>
+  </a>
+
+  <a class="door door--b" href="/photography/">
+    <span class="label">02 · {site.camera}</span>
+    <span class="door__name">Photography</span>
+    <span class="door__note">Frames from along the way</span>
+  </a>
+</div>
+
+<style>
+  .loop {
+    position: relative;
+  }
+
+  .art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .art--tall {
+    display: none;
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 2.6s var(--ease) 0.25s forwards;
+  }
+
+  .lobe {
+    fill: var(--bg-2);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .loop:has(.door--a:hover, .door--a:focus-visible) .lobe--a,
+  .loop:has(.door--b:hover, .door--b:focus-visible) .lobe--b {
+    opacity: 1;
+  }
+
+  .dot {
+    fill: var(--accent);
+    offset-rotate: 0deg;
+    offset-distance: 0%;
+    opacity: 0;
+    animation:
+      appear 0.6s ease 2.4s forwards,
+      travel 22s linear 2.4s infinite;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes travel {
+    to {
+      offset-distance: 100%;
+    }
+  }
+
+  .door {
+    position: absolute;
+    top: 50%;
+    width: 30%;
+    translate: -50% -50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 1.5rem 0.5rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .door--a {
+    left: 24.5%;
+  }
+
+  .door--b {
+    left: 75.5%;
+  }
+
+  .door__name {
+    font-size: clamp(1.7rem, 0.7rem + 3.3vw, 3.4rem);
+    font-weight: 700;
+    font-stretch: 82%;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--brand);
+  }
+
+  .door__name::after {
+    content: ' →';
+    display: inline-block;
+    font-weight: 400;
+    opacity: 0;
+    translate: -0.3em 0;
+    transition:
+      opacity var(--dur) var(--ease),
+      translate var(--dur) var(--ease);
+    width: 0;
+    white-space: nowrap;
+  }
+
+  .door:hover .door__name::after,
+  .door:focus-visible .door__name::after {
+    opacity: 1;
+    translate: 0.15em 0;
+  }
+
+  .door__note {
+    color: var(--fg-soft);
+    font-size: var(--t-sm);
+  }
+
+  @media (max-width: 44rem) {
+    .art--wide {
+      display: none;
+    }
+
+    .art--tall {
+      display: block;
+    }
+
+    .door {
+      left: 50%;
+      width: min(60%, 14rem);
+    }
+
+    .door--a {
+      top: 24%;
+    }
+
+    .door--b {
+      top: 76%;
+    }
+
+    .door__name {
+      font-size: 1.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      display: none;
+    }
+  }
+</style>

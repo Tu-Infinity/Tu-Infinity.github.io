@@ -1,0 +1,60 @@
+---
+// Horizontal, swipeable row of store screenshots.
+import { Image } from 'astro:assets';
+import type { App } from '../data/apps';
+
+interface Props {
+  app: App;
+}
+
+const { app } = Astro.props;
+---
+
+<ul class="rail" aria-label={`${app.name} screenshots`} tabindex="0">
+  {
+    app.screenshots.map((shot, i) => (
+      <li>
+        <Image
+          src={shot}
+          alt={`${app.name} screenshot ${i + 1} of ${app.screenshots.length}`}
+          widths={[320, 480, 720]}
+          sizes="(min-width: 48rem) 19rem, 62vw"
+          quality={80}
+          loading={i < 3 ? 'eager' : 'lazy'}
+        />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .rail {
+    display: flex;
+    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    overflow-x: auto;
+    padding: 0.25rem var(--gutter) 1rem;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  li {
+    flex: none;
+    width: min(62vw, 19rem);
+    scroll-snap-align: start;
+  }
+
+  li :global(img) {
+    width: 100%;
+    border-radius: 1.4rem;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  /* Centre the row when everything fits on screen. */
+  @media (min-width: 48rem) {
+    li:first-child {
+      margin-left: max(0px, (100vw - var(--max)) / 2 - var(--gutter));
+    }
+  }
+</style>

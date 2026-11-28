@@ -1,0 +1,350 @@
+---
+// A spinnable hobby wheel that deals a sample activity.
+// Works inside any app-themed wrapper; it reads the theme's CSS variables.
+import { Image } from 'astro:assets';
+import { ideas, wheelSegments } from '../data/hobby-ideas';
+import { getPose } from '../lib/mascot';
+
+// Hobby-chan changes pose as the wheel is idle, spinning, or has dealt an idea.
+const moods = [
+  { mood: 'idle', image: getPose('hobby-randomizer', 'cheer') },
+  { mood: 'thinking', image: getPose('hobby-randomizer', 'question') },
+  { mood: 'idea', image: getPose('hobby-randomizer', 'idea') },
+].filter((entry) => entry.image);
+
+const R = 100;
+const point = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+};
+const step = 360 / wheelSegments.length;
+const segments = wheelSegments.map((segment, i) => {
+  const mid = -90 + i * step;
+  return {
+    ...segment,
+    mid,
+    d: `M0 0L${point(mid - step / 2, R)}A${R} ${R} 0 0 1 ${point(mid + step / 2, R)}Z`,
+  };
+});
+---
+
+<div class="wheel" data-wheel data-mood="idle" data-ideas={JSON.stringify(ideas)} data-order={wheelSegments.map((s) => s.id).join(',')}>
+  <div class="stage">
+    <svg class="pointer" viewBox="0 0 24 28" aria-hidden="true">
+      <path d="M12 27 2 9a10 10 0 1 1 20 0Z"></path>
+    </svg>
+    <button class="disc" type="button" data-spin aria-label="Spin the hobby wheel">
+      <svg viewBox="-112 -112 224 224" aria-hidden="true">
+        <circle r="110" class="rim"></circle>
+        <g class="rot" data-rot>
+          {
+            segments.map((s) => (
+              <g>
+                <path d={s.d} fill={s.color} class="wedge" />
+                <text transform={`rotate(${s.mid + 90}) translate(0 -66)`} class="wedge-label">
+                  {s.label}
+                </text>
+              </g>
+            ))
+          }
+        </g>
+        <circle r="27" class="hub"></circle>
+        <path class="star" d="M0-15Q2.8-2.8 15 0Q2.8 2.8 0 15Q-2.8 2.8-15 0Q-2.8-2.8 0-15Z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <p class="label tag" data-tag>Sample idea</p>
+    <h3 class="title" data-title>Give it a spin.</h3>
+    <p class="body" data-body>
+      Tap the wheel and it deals an idea, the way the app does for your own hobbies.
+    </p>
+    <p class="label meta" data-meta>6 hobbies · 12 sample ideas</p>
+    <button class="btn spin" type="button" data-spin>Spin the wheel</button>
+  </div>
+
+  {
+    moods.length > 0 && (
+      <div class="chan" aria-hidden="true">
+        <p class="speech" data-bubble>
+          Go on. Spin it.
+        </p>
+        <div class="chan__poses">
+          {moods.map(({ mood, image }) => (
+            <Image
+              src={image!}
+              alt=""
+              class={`pose pose--${mood}`}
+              widths={[240, 480, image!.width]}
+              sizes="(min-width: 48rem) 20rem, 60vw"
+              quality={86}
+            />
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  type Idea = { title: string; body: string; meta: string };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-wheel]')) {
+    const ideas: Record<string, Idea[]> = JSON.parse(root.dataset.ideas ?? '{}');
+    const order = (root.dataset.order ?? '').split(',');
+    const rot = root.querySelector<SVGGElement>('[data-rot]')!;
+    const result = root.querySelector<HTMLElement>('.result')!;
+    const tag = root.querySelector<HTMLElement>('[data-tag]')!;
+    const title = root.querySelector<HTMLElement>('[data-title]')!;
+    const body = root.querySelector<HTMLElement>('[data-body]')!;
+    const meta = root.querySelector<HTMLElement>('[data-meta]')!;
+    const bubble = root.querySelector<HTMLElement>('[data-bubble]');
+    const cheers = ['Ooh. Do this one.', 'Not bad. Go on, then.', 'No excuses now.', 'This one. I insist.'];
+    let cheer = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = 360 / order.length;
+    const dealt: Record<string, number> = {};
+
+    let angle = 0;
+    let last = -1;
+    let busy = false;
+
+    const spin = () => {
+      if (busy) return;
+      busy = true;
+
+      let index = Math.floor(Math.random() * order.length);
+      if (index === last) index = (index + 1) % order.length;
+      last = index;
+
+      const current = ((angle % 360) + 360) % 360;
+      const target = (360 - index * step) % 360;
+      angle += 360 * 3 + ((target - current + 360) % 360);
+      rot.style.transform = `rotate(${angle}deg)`;
+      result.classList.add('is-waiting');
+      root.dataset.mood = 'thinking';
+      if (bubble) bubble.textContent = 'Hmm. Let me think…';
+
+      window.setTimeout(
+        () => {
+          const hobby = order[index];
+          const list = ideas[hobby] ?? [];
+          const pick = list[(dealt[hobby] = ((dealt[hobby] ?? -1) + 1) % list.length)];
+          tag.textContent = `#${hobby} · sample idea`;
+          title.textContent = pick.title;
+          body.textContent = pick.body;
+          meta.textContent = pick.meta;
+          result.classList.remove('is-waiting');
+          root.dataset.mood = 'idea';
+          if (bubble) bubble.textContent = cheers[cheer++ % cheers.length];
+          busy = false;
+        },
+        calm ? 0 : 2700,
+      );
+    };
+
+    root.querySelectorAll('[data-spin]').forEach((el) => el.addEventListener('click', spin));
+  }
+</script>
+
+<style>
+  .wheel {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    align-items: center;
+  }
+
+  /* Hobby-chan stands on the bottom edge of whatever holds the wheel.
+     The holder sets --pad to its own bottom padding so she sits flush. */
+  .chan {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    margin-top: 1.25rem;
+    margin-bottom: calc(-1 * var(--pad, 0px));
+    pointer-events: none;
+  }
+
+  .chan .speech {
+    margin: 0.6rem -1.4rem 0 0;
+    z-index: 1;
+  }
+
+  .chan .speech::after {
+    right: -0.3rem;
+    bottom: 0.7rem;
+  }
+
+  .chan__poses {
+    display: grid;
+    justify-items: end;
+    align-items: end;
+    --chan-h: clamp(9.5rem, 6rem + 9vw, 13.5rem);
+    height: var(--chan-h);
+  }
+
+  .chan__poses :global(.pose) {
+    grid-area: 1 / 1;
+    height: var(--chan-h);
+    width: auto;
+    max-width: none;
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.96);
+    transform-origin: bottom center;
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.45s var(--ease);
+    filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.3));
+  }
+
+  .wheel[data-mood='idle'] :global(.pose--idle),
+  .wheel[data-mood='thinking'] :global(.pose--thinking),
+  .wheel[data-mood='idea'] :global(.pose--idea) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .stage {
+    position: relative;
+    padding-top: 0.6rem;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -0.35rem;
+    left: 50%;
+    width: 1.5rem;
+    translate: -50% 0;
+    z-index: 1;
+    fill: var(--fg);
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.35));
+  }
+
+  .disc {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .disc:hover {
+    transform: scale(1.025);
+  }
+
+  .disc:active {
+    transform: scale(0.985);
+  }
+
+  .rim {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .rot {
+    transition: transform 2.7s cubic-bezier(0.12, 0.72, 0.12, 1);
+  }
+
+  .wedge {
+    stroke: var(--bg);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .wedge-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-anchor: middle;
+    fill: #14102b;
+  }
+
+  .hub {
+    fill: var(--bg);
+  }
+
+  .star {
+    fill: var(--brand);
+  }
+
+  .result {
+    display: grid;
+    gap: 0.7rem;
+    justify-items: start;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .result.is-waiting > :not(.spin) {
+    opacity: 0.35;
+  }
+
+  .tag {
+    color: var(--brand);
+  }
+
+  .title {
+    font-size: var(--t-lg);
+    font-weight: 700;
+    font-stretch: 90%;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .body {
+    color: var(--fg-soft);
+    min-height: 4.6em;
+    max-width: 30em;
+  }
+
+  .spin {
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    .wheel {
+      grid-template-columns: 1fr;
+    }
+
+    .stage {
+      width: min(15rem, 78%);
+      margin-inline: auto;
+    }
+
+    .body {
+      min-height: 6.2em;
+    }
+
+    .result {
+      margin-top: 1.5rem;
+    }
+
+    /* On phones the bubble sits above her instead of beside her. */
+    .chan {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .chan .speech {
+      margin: 0 42% -0.2rem 0;
+    }
+
+    .chan .speech::after {
+      right: 1.1rem;
+      bottom: -0.32rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rot {
+      transition: none;
+    }
+  }
+</style>

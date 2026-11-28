@@ -1,0 +1,111 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+import { apps } from '../data/apps';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="about">
+        <Logo class="mark" id="-f" />
+        <p class="soft">
+          Little apps and photographs by {site.owner}.<br />Made independently in the {site.location}.
+        </p>
+      </div>
+
+      <nav class="cols" aria-label="Footer">
+        <div>
+          <h2 class="label">Apps</h2>
+          <ul class="list">
+            {apps.map((app) => <li><a href={`/apps/${app.slug}/`}>{app.name}</a></li>)}
+            <li><a href="/apps/">All apps</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="label">Studio</h2>
+          <ul class="list">
+            <li><a href="/photography/">Photography</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/support/">Support</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="label">Privacy</h2>
+          <ul class="list">
+            {apps.map((app) => <li><a href={`/privacy/${app.slug}/`}>{app.name}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="label">Elsewhere</h2>
+          <ul class="list">
+            <li><a href={site.links.play} rel="noopener">Google Play</a></li>
+            <li><a href={site.links.x} rel="noopener me">X</a></li>
+            <li><a href={`mailto:${site.email}`}>Email</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <p class="label fine">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--s-6);
+    border-top: 1px solid var(--line);
+    padding-block: var(--s-5) var(--s-4);
+  }
+
+  .top {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: minmax(14rem, 1fr) 2fr;
+  }
+
+  .mark {
+    width: 4.5rem;
+    color: var(--brand);
+    margin-bottom: var(--s-2);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .list {
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .list a {
+    text-decoration: none;
+  }
+
+  .list a:hover {
+    text-decoration: underline;
+  }
+
+  .fine {
+    margin-top: var(--s-5);
+  }
+
+  @media (max-width: 56rem) {
+    .top {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--s-4);
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import { MARK_VIEWBOX, markInner } from '../lib/logo';
+
+interface Props {
+  /** Unique suffix when the mark appears more than once on a page */
+  id?: string;
+  class?: string;
+  title?: string;
+}
+
+const { id = '', class: className, title, ...rest } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox={MARK_VIEWBOX}
+  fill="currentColor"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  {...rest}
+  set:html={markInner(id)}
+/>

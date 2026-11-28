@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import AppIcon from '../../components/AppIcon.astro';
+import { apps } from '../../data/apps';
+import { site } from '../../data/site';
+import { formatDate, getPolicy } from '../../lib/privacy';
+
+const rows = apps.map((app) => ({ app, policy: getPolicy(app.slug) })).filter((row) => row.policy);
+---
+
+<Base title="Privacy" description={`Privacy policies for every ${site.name} app.`}>
+  <section class="wrap intro">
+    <p class="label label--brand">Privacy</p>
+    <h1 class="display display--3xl">Privacy policies.</h1>
+    <p class="lede soft">
+      Each app has its own policy, because each app handles different information. Questions go to{' '}
+      <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  </section>
+
+  <section class="wrap">
+    <ul class="rows">
+      {
+        rows.map(({ app, policy }) => (
+          <li>
+            <a href={`/privacy/${app.slug}/`}>
+              <AppIcon app={app} size={48} />
+              <span class="rows__name">{app.name}</span>
+              <span class="label">Effective {formatDate(policy!.effective)}</span>
+              <span class="rows__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .intro a {
+    color: var(--brand);
+  }
+
+  .rows a {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .rows li:last-child a {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rows__name {
+    font-size: var(--t-xl);
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .rows__go {
+    font-size: 1.3rem;
+    color: var(--brand);
+    transition: translate var(--dur) var(--ease);
+  }
+
+  .rows a:hover .rows__go {
+    translate: 0.35rem 0;
+  }
+
+  @media (max-width: 40rem) {
+    .rows a {
+      grid-template-columns: auto 1fr auto;
+    }
+
+    .rows .label {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: -1rem;
+    }
+  }
+</style>

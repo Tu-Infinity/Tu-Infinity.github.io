@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Mascot from '../components/Mascot.astro';
+import { apps } from '../data/apps';
+import { site } from '../data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: site.owner,
+    alternateName: site.name,
+    jobTitle: 'Independent app developer and photographer',
+    url: Astro.site?.href,
+    sameAs: [site.links.play, site.links.x],
+  },
+};
+---
+
+<Base
+  title="About"
+  description={`${site.owner} is an independent app developer and photographer in the ${site.location}, publishing as ${site.name}.`}
+  jsonLd={jsonLd}
+>
+  <section class="wrap intro">
+    <div class="intro__copy">
+      <p class="label label--brand" data-reveal>About</p>
+      <h1 class="display display--3xl" data-reveal style="--i:1">Hi, I’m {site.owner}.</h1>
+      <p class="lede" data-reveal style="--i:2">
+        I’m a solo indie developer and photographer based in the {site.location}. {site.name} is the
+        name I publish under.
+      </p>
+    </div>
+    <Logo class="intro__mark" id="-about" data-reveal style="--i:2" />
+  </section>
+
+  <section class="wrap story">
+    <div class="block" data-reveal>
+      <p class="label">01 · The apps</p>
+      <div class="prose">
+        <p>
+          I make little apps to bring more fun and simplicity into everyday life. So far that means{' '}
+          {
+            apps.map((app, i) => (
+              <>
+                {i > 0 && (i === apps.length - 1 ? ' and ' : ', ')}
+                <a href={`/apps/${app.slug}/`}>{app.name}</a>
+              </>
+            ))
+          }.
+        </p>
+        <p>
+          I design, build and support them on my own, so when you write in with a bug or an idea,
+          you reach the person who can actually do something about it.
+        </p>
+      </div>
+    </div>
+
+    <div class="block" data-reveal>
+      <p class="label">02 · The photographs</p>
+      <div class="prose">
+        <p>
+          The other half of {site.name} is photography. I shoot with a {site.camera}, and the{' '}
+          <a href="/photography/">gallery</a> here is where those frames live.
+        </p>
+      </div>
+    </div>
+
+    <div class="block" data-reveal>
+      <p class="label">03 · The loop</p>
+      <div class="prose">
+        <p>
+          The mark is a T and a U resting on an infinity loop: two halves, one continuous line. Apps
+          on one side, photographs on the other, and no real end to either.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap facts-wrap">
+    <Mascot pose="painter" bubble="I am the loud half." class="facts__chan" data-reveal />
+    <dl class="facts" data-reveal>
+      <div><dt class="label">Name</dt><dd>{site.owner}</dd></div>
+      <div><dt class="label">Publishes as</dt><dd>{site.name}</dd></div>
+      <div><dt class="label">Based in</dt><dd>{site.location}</dd></div>
+      <div><dt class="label">Builds</dt><dd>Android apps</dd></div>
+      <div><dt class="label">Shoots with</dt><dd>{site.camera}</dd></div>
+      <div>
+        <dt class="label">Find me</dt>
+        <dd>
+          <a href={site.links.x} rel="noopener me">X</a>{' · '}
+          <a href={site.links.play} rel="noopener">Google Play</a>{' · '}
+          <a href={`mailto:${site.email}`}>Email</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-4);
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-5);
+  }
+
+  .intro__copy {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .intro__mark {
+    width: clamp(9rem, 20vw, 17rem);
+    color: var(--brand);
+  }
+
+  .story {
+    display: grid;
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+    gap: var(--s-3);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .block .label {
+    padding-top: 0.5rem;
+  }
+
+  .block .prose {
+    font-size: var(--t-lg);
+    line-height: 1.45;
+  }
+
+  .facts-wrap {
+    display: grid;
+  }
+
+  .facts-wrap :global(.facts__chan) {
+    justify-self: end;
+    margin-top: -3rem;
+    --mascot-h: clamp(8rem, 5rem + 8vw, 12rem);
+  }
+
+  @media (max-width: 48rem) {
+    .facts-wrap :global(.facts__chan) {
+      margin-top: 0;
+    }
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-4);
+    gap: var(--s-3) var(--s-4);
+  }
+
+  .facts dd {
+    margin-top: 0.4rem;
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .facts a {
+    color: var(--brand);
+  }
+
+  @media (max-width: 48rem) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .intro__mark {
+      order: -1;
+      width: 7rem;
+    }
+
+    .block {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+    }
+
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

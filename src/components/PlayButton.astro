@@ -1,0 +1,16 @@
+---
+interface Props {
+  href: string;
+  name?: string;
+  class?: string;
+}
+
+const { href, name, class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['btn', className]} href={href} rel="noopener" {...rest} aria-label={name ? `Get ${name} on Google Play` : undefined}>
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+    <path d="M5 3.6v16.8c0 .8.9 1.3 1.6.9l14-8.4c.7-.4.7-1.4 0-1.8l-14-8.4C5.9 2.3 5 2.8 5 3.6Z"></path>
+  </svg>
+  <span>Get it on Google Play</span>
+</a>

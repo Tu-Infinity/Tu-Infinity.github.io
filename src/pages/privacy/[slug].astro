@@ -1,0 +1,61 @@
+---
+// One privacy policy page per Markdown file in src/content/privacy/.
+import Base from '../../layouts/Base.astro';
+import { getApp } from '../../data/apps';
+import { site } from '../../data/site';
+import { formatDate, getPolicy, policies } from '../../lib/privacy';
+
+export function getStaticPaths() {
+  return policies.map((policy) => ({ params: { slug: policy.app } }));
+}
+
+const policy = getPolicy(Astro.params.slug!)!;
+const app = getApp(policy.app);
+const { Content } = policy;
+---
+
+<Base title={policy.title} description={`${policy.title}. Effective ${formatDate(policy.effective)}.`}>
+  <article class="wrap policy">
+    <header class="policy__head">
+      <a class="arrow arrow--back label" href="/privacy/">All privacy policies</a>
+      <h1 class="display display--2xl">{policy.title}</h1>
+      <p class="label">Effective {formatDate(policy.effective)} · {site.name}</p>
+      {
+        app && (
+          <p class="soft">
+            Applies to <a href={`/apps/${app.slug}/`}>{app.name}</a> for {app.platform}. Questions:{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .policy {
+    padding-top: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+
+  .policy__head {
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+    max-width: 48rem;
+    margin-bottom: var(--s-4);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .policy__head h1 {
+    margin-top: var(--s-2);
+  }
+
+  .policy__head a:not(.arrow) {
+    color: var(--brand);
+  }
+</style>

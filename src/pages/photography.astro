@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Gallery from '../components/Gallery.astro';
+import { site } from '../data/site';
+import { hasRealPhotos, photos } from '../lib/photos';
+---
+
+<Base
+  title="Photography"
+  description={`Photographs by ${site.owner}, made with a ${site.camera}.`}
+>
+  <section class="wrap intro">
+    <p class="label label--brand" data-reveal>Photography · {site.camera}</p>
+    <h1 class="display display--3xl" data-reveal style="--i:1">Photographs.</h1>
+    <p class="lede soft" data-reveal style="--i:2">
+      {
+        hasRealPhotos
+          ? `${photos.length} frames, shown plainly. Select any photograph to view it full screen.`
+          : 'The gallery is being hung. These are placeholder frames in the shapes the photographs will take; select one to try the full-screen viewer.'
+      }
+    </p>
+  </section>
+
+  <section class="wrap">
+    <Gallery />
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-4);
+    display: grid;
+    gap: var(--s-3);
+  }
+</style>

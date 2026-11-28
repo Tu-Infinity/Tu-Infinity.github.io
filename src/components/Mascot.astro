@@ -1,0 +1,86 @@
+---
+// A mascot sticker, optionally with a speech bubble.
+// Size it from the parent with the CSS variable --mascot-h (its height).
+import { Image } from 'astro:assets';
+import { getPose, poseAlt } from '../lib/mascot';
+
+interface Props {
+  pose: string;
+  app?: string;
+  /** Text for the speech bubble */
+  bubble?: string;
+  /** Which side of her the bubble leans toward */
+  bubbleSide?: 'left' | 'right';
+  /** How wide she is shown, for picking the right image size (CSS `sizes`) */
+  sizes?: string;
+  /** Purely decorative: hidden from screen readers */
+  decorative?: boolean;
+  class?: string;
+}
+
+const {
+  pose,
+  app = 'hobby-randomizer',
+  bubble,
+  bubbleSide = 'left',
+  decorative = false,
+  sizes = '(min-width: 48rem) 16rem, 45vw',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const image = getPose(app, pose);
+---
+
+{
+  image && (
+    <figure class:list={['mascot', `mascot--${bubbleSide}`, className]} aria-hidden={decorative ? 'true' : undefined} {...rest}>
+      {bubble && <figcaption class="speech">{bubble}</figcaption>}
+      <Image
+        src={image}
+        alt={decorative ? '' : (poseAlt[pose] ?? '')}
+        widths={[...new Set([240, 480, 720, image.width].filter((w) => w <= image.width))]}
+        sizes={sizes}
+        quality={86}
+      />
+    </figure>
+  )
+}
+
+<style>
+  .mascot {
+    display: grid;
+    justify-items: end;
+    width: max-content;
+    max-width: 100%;
+    pointer-events: none;
+  }
+
+  .mascot :global(img) {
+    display: block;
+    height: var(--mascot-h, 10rem);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: bottom;
+    filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.22));
+  }
+
+  .mascot .speech {
+    margin: 0 38% -0.3rem 0;
+    z-index: 1;
+  }
+
+  .mascot--right {
+    justify-items: start;
+  }
+
+  .mascot--right .speech {
+    margin: 0 0 -0.3rem 38%;
+  }
+
+  .mascot--right .speech::after {
+    left: 1.1rem;
+    right: auto;
+  }
+</style>

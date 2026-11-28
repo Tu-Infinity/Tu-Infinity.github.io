@@ -1,0 +1,309 @@
+---
+import Base from '../layouts/Base.astro';
+import LoopHero from '../components/LoopHero.astro';
+import AppIcon from '../components/AppIcon.astro';
+import PlayButton from '../components/PlayButton.astro';
+import HobbyWheel from '../components/HobbyWheel.astro';
+import ScoreBoard from '../components/ScoreBoard.astro';
+import PhotoStrip from '../components/PhotoStrip.astro';
+import Mascot from '../components/Mascot.astro';
+import { apps, themeStyle } from '../data/apps';
+import { site } from '../data/site';
+import { hasRealPhotos } from '../lib/photos';
+
+const flagship = apps.find((app) => app.flagship) ?? apps[0];
+const others = apps.filter((app) => app !== flagship);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: Astro.site?.href,
+    description: site.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.name,
+    url: Astro.site?.href,
+    logo: new URL('/apple-touch-icon.png', Astro.site).href,
+    email: site.email,
+    sameAs: [site.links.play, site.links.x],
+  },
+];
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero wrap">
+    <p class="label label--brand" data-reveal>{site.name} · independent studio · {site.location}</p>
+    <h1 class="display display--2xl hero__title" data-reveal style="--i:1">
+      Little apps for everyday life, and photographs from the time in between.
+    </h1>
+    <div class="hero__loop">
+      <LoopHero />
+    </div>
+  </section>
+
+  <section class="section wrap" id="apps">
+    <div class="heading" data-reveal>
+      <p class="label">01 · Apps</p>
+      <h2 class="display display--xl">Small tools, each with its own personality.</h2>
+    </div>
+
+    <article class="panel panel--flagship" style={themeStyle(flagship.theme)} data-reveal>
+      <span class="ring ring--1" aria-hidden="true"></span>
+      <span class="ring ring--2" aria-hidden="true"></span>
+
+      <div class="panel__copy">
+        <div class="panel__id">
+          <AppIcon app={flagship} size={56} />
+          <div>
+            <p class="label">Flagship · {flagship.platform}</p>
+            <h3 class="panel__name">{flagship.name}</h3>
+          </div>
+        </div>
+        <p class="display display--2xl">{flagship.headline}</p>
+        <p class="lede soft">{flagship.summary}</p>
+        <div class="actions">
+          <PlayButton href={flagship.playUrl} name={flagship.name} />
+          <a class="arrow" href={`/apps/${flagship.slug}/`}>Meet the app</a>
+        </div>
+      </div>
+
+      <div class="panel__toy">
+        {flagship.demo === 'wheel' && <HobbyWheel />}
+        {flagship.demo === 'scoreboard' && <ScoreBoard />}
+      </div>
+    </article>
+
+    {
+      others.map((app) => (
+        <article class="panel panel--second" style={themeStyle(app.theme)} data-reveal>
+          <div class="panel__toy">
+            {app.demo === 'scoreboard' && <ScoreBoard />}
+            {app.demo === 'wheel' && <HobbyWheel />}
+          </div>
+          <div class="panel__copy">
+            <div class="panel__id">
+              <AppIcon app={app} size={48} />
+              <div>
+                <p class="label">
+                  {app.category} · {app.platform}
+                </p>
+                <h3 class="panel__name">{app.name}</h3>
+              </div>
+            </div>
+            <p class="display display--xl">{app.headline}</p>
+            <p class="soft">{app.summary}</p>
+            <div class="actions">
+              <PlayButton href={app.playUrl} name={app.name} />
+              <a class="arrow" href={`/apps/${app.slug}/`}>Meet the app</a>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="section photo" id="photography">
+    <div class="wrap photo__head">
+      <div class="heading" data-reveal>
+        <p class="label">02 · Photography</p>
+        <h2 class="display display--xl">The other half of the loop.</h2>
+        <p class="lede soft">
+          {
+            hasRealPhotos
+              ? `Photographs made with a ${site.camera}, sorted loosely and shown plainly.`
+              : `Photographs made with a ${site.camera}. The gallery is being hung and the first frames are on their way.`
+          }
+        </p>
+      </div>
+      <Mascot pose="camera" bubble="Say cheese." class="photo__chan" data-reveal />
+    </div>
+    <div data-reveal>
+      <PhotoStrip />
+    </div>
+    <div class="wrap photo__more" data-reveal>
+      <a class="arrow" href="/photography/">Open the gallery</a>
+    </div>
+  </section>
+
+  <section class="section wrap about" id="about">
+    <p class="label" data-reveal>03 · About</p>
+    <p class="about__text" data-reveal>
+      I’m {site.owner}, a solo indie developer and photographer in the {site.location}. I make
+      little apps to bring more fun and simplicity into everyday life.
+    </p>
+    <div class="actions" data-reveal>
+      <a class="arrow" href="/about/">More about me</a>
+      <a class="arrow" href="/support/">Get in touch</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(2rem, 1rem + 5vw, 5.5rem);
+  }
+
+  .hero__title {
+    margin-top: var(--s-3);
+    max-width: 17em;
+  }
+
+  .hero__loop {
+    margin-top: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+
+  /* ---------- App panels ---------- */
+
+  .panel {
+    --pad: clamp(1.5rem, 0.6rem + 4.2vw, 4.5rem);
+    position: relative;
+    overflow: hidden;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+    padding: var(--pad);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .panel + .panel {
+    margin-top: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .panel--flagship {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    min-height: 34rem;
+  }
+
+  .panel--second {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  }
+
+  .panel__copy {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  .panel__toy {
+    position: relative;
+  }
+
+  .panel--flagship .panel__toy {
+    align-self: end;
+  }
+
+  .panel--flagship .panel__copy {
+    align-self: center;
+  }
+
+  .panel__id {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .panel__name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    box-shadow:
+      0 0 2.5rem color-mix(in srgb, var(--accent) 35%, transparent),
+      inset 0 0 2.5rem color-mix(in srgb, var(--accent) 18%, transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .ring--1 {
+    width: 34rem;
+    height: 34rem;
+    right: -12rem;
+    top: -16rem;
+  }
+
+  .ring--2 {
+    width: 20rem;
+    height: 20rem;
+    left: -9rem;
+    bottom: -11rem;
+  }
+
+  @media (max-width: 64rem) {
+    .panel--flagship,
+    .panel--second {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .panel--second .panel__toy {
+      order: 2;
+      max-width: 22rem;
+    }
+  }
+
+  /* ---------- Photography ---------- */
+
+  .photo__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .photo__head :global(.photo__chan) {
+    flex: none;
+    --mascot-h: clamp(7rem, 4rem + 9vw, 12rem);
+  }
+
+  @media (max-width: 40rem) {
+    .photo__head :global(.photo__chan) {
+      --mascot-h: 5.75rem;
+    }
+
+    .photo__head :global(.photo__chan .speech) {
+      display: none;
+    }
+  }
+
+  .photo__more {
+    margin-top: var(--s-4);
+  }
+
+  /* ---------- About ---------- */
+
+  .about {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  .about__text {
+    font-size: var(--t-xl);
+    font-weight: 500;
+    font-stretch: 92%;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    max-width: 24em;
+    text-wrap: balance;
+  }
+</style>
