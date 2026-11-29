@@ -35,6 +35,8 @@ export interface AppEntry {
   updated: string;
   packageId: string;
   playUrl: string;
+  /** Set when the icon is a free-standing shape on a transparent background */
+  iconCutout?: boolean;
   theme: AppTheme;
   /** Big line on the app's own page */
   headline: string;

@@ -1,13 +1,14 @@
 // Sample ideas for the spinnable wheel on the site.
 // These are hand-written examples in the spirit of the app, not app output.
 
+// Clockwise from the top, matching the slices drawn on the app logo.
 export const wheelSegments = [
-  { id: 'art', label: 'Art', color: '#ffc531' },
-  { id: 'fitness', label: 'Fitness', color: '#ff5a4f' },
-  { id: 'gardening', label: 'Garden', color: '#3ccb6c' },
-  { id: 'reading', label: 'Reading', color: '#2f9bff' },
-  { id: 'music', label: 'Music', color: '#8a5cff' },
-  { id: 'photography', label: 'Photo', color: '#f0509b' },
+  { id: 'art' },
+  { id: 'fitness' },
+  { id: 'gardening' },
+  { id: 'reading' },
+  { id: 'music' },
+  { id: 'photography' },
 ] as const;
 
 export interface Idea {

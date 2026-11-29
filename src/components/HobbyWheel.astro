@@ -4,6 +4,8 @@
 import { Image } from 'astro:assets';
 import { ideas, wheelSegments } from '../data/hobby-ideas';
 import { getPose } from '../lib/mascot';
+import disc from '../assets/apps/hobby-randomizer/wheel/disc.webp';
+import pointer from '../assets/apps/hobby-randomizer/wheel/pointer.webp';
 
 // Hobby-chan changes pose as the wheel is idle, spinning, or has dealt an idea.
 const moods = [
@@ -12,44 +14,20 @@ const moods = [
   { mood: 'idea', image: getPose('hobby-randomizer', 'idea') },
 ].filter((entry) => entry.image);
 
-const R = 100;
-const point = (deg: number, r: number) => {
-  const a = (deg * Math.PI) / 180;
-  return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
-};
-const step = 360 / wheelSegments.length;
-const segments = wheelSegments.map((segment, i) => {
-  const mid = -90 + i * step;
-  return {
-    ...segment,
-    mid,
-    d: `M0 0L${point(mid - step / 2, R)}A${R} ${R} 0 0 1 ${point(mid + step / 2, R)}Z`,
-  };
-});
+// The wheel is the app logo in two layers, so the disc can turn under the pointer.
+// Slices run clockwise from the top in the same order as wheelSegments.
+// Units are the logo's own pixels, measured from the centre of the disc.
+const R = disc.width / 2;
 ---
 
 <div class="wheel" data-wheel data-mood="idle" data-ideas={JSON.stringify(ideas)} data-order={wheelSegments.map((s) => s.id).join(',')}>
   <div class="stage">
-    <svg class="pointer" viewBox="0 0 24 28" aria-hidden="true">
-      <path d="M12 27 2 9a10 10 0 1 1 20 0Z"></path>
-    </svg>
     <button class="disc" type="button" data-spin aria-label="Spin the hobby wheel">
-      <svg viewBox="-112 -112 224 224" aria-hidden="true">
-        <circle r="110" class="rim"></circle>
+      <svg viewBox="-220 -250 440 470" aria-hidden="true">
         <g class="rot" data-rot>
-          {
-            segments.map((s) => (
-              <g>
-                <path d={s.d} fill={s.color} class="wedge" />
-                <text transform={`rotate(${s.mid + 90}) translate(0 -66)`} class="wedge-label">
-                  {s.label}
-                </text>
-              </g>
-            ))
-          }
+          <image href={disc.src} x={-R} y={-R} width={disc.width} height={disc.height} />
         </g>
-        <circle r="27" class="hub"></circle>
-        <path class="star" d="M0-15Q2.8-2.8 15 0Q2.8 2.8 0 15Q-2.8 2.8-15 0Q-2.8-2.8 0-15Z"></path>
+        <image href={pointer.src} x="-88" y="-248" width={pointer.width} height={pointer.height} />
       </svg>
     </button>
   </div>
@@ -207,22 +185,6 @@ const segments = wheelSegments.map((segment, i) => {
     transform: none;
   }
 
-  .stage {
-    position: relative;
-    padding-top: 0.6rem;
-  }
-
-  .pointer {
-    position: absolute;
-    top: -0.35rem;
-    left: 50%;
-    width: 1.5rem;
-    translate: -50% 0;
-    z-index: 1;
-    fill: var(--fg);
-    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.35));
-  }
-
   .disc {
     display: block;
     width: 100%;
@@ -241,38 +203,8 @@ const segments = wheelSegments.map((segment, i) => {
     transform: scale(0.985);
   }
 
-  .rim {
-    fill: var(--bg);
-    stroke: var(--accent);
-    stroke-width: 2;
-  }
-
   .rot {
     transition: transform 2.7s cubic-bezier(0.12, 0.72, 0.12, 1);
-  }
-
-  .wedge {
-    stroke: var(--bg);
-    stroke-width: 2.5;
-    stroke-linejoin: round;
-  }
-
-  .wedge-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    text-anchor: middle;
-    fill: #14102b;
-  }
-
-  .hub {
-    fill: var(--bg);
-  }
-
-  .star {
-    fill: var(--brand);
   }
 
   .result {

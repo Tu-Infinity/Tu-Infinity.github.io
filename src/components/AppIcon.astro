@@ -12,7 +12,7 @@ const { app, size = 72 } = Astro.props;
 {
   app.icon && (
     <img
-      class="app-icon"
+      class:list={['app-icon', app.iconCutout && 'app-icon--cutout']}
       src={app.icon.src}
       width={size}
       height={size}
@@ -28,5 +28,11 @@ const { app, size = 72 } = Astro.props;
     aspect-ratio: 1;
     border-radius: 22.5%;
     box-shadow: 0 0 0 1px var(--line);
+  }
+
+  /* Free-standing logos on a transparent background get no tile outline. */
+  .app-icon--cutout {
+    border-radius: 0;
+    box-shadow: none;
   }
 </style>

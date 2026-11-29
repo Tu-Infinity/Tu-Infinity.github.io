@@ -14,6 +14,7 @@ const app: AppEntry = {
   updated: '2026-11-27',
   packageId: 'com.tubui.hobbyrandomizer',
   playUrl: 'https://play.google.com/store/apps/details?id=com.tubui.hobbyrandomizer',
+  iconCutout: true,
   theme: {
     bg: '#0b0a1e',
     bg2: '#15133a',
