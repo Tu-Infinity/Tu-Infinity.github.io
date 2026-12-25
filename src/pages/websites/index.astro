@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { themeStyle } from '../../data/apps';
+import { websites } from '../../data/websites';
+import { site } from '../../data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: websites.map((website, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: website.name,
+    url: website.url,
+  })),
+};
+---
+
+<Base
+  title="Websites"
+  description={`Websites by ${site.name}: ${websites.map((website) => website.name).join(', ')}.`}
+  jsonLd={jsonLd}
+>
+  <section class="wrap intro">
+    <p class="label label--brand" data-reveal>
+      Websites · {String(websites.length).padStart(2, '0')} published
+    </p>
+    <h1 class="display display--3xl" data-reveal style="--i:1">Websites.</h1>
+    <p class="lede soft" data-reveal style="--i:2">Places I’ve made on the web.</p>
+  </section>
+
+  <section class="wrap list">
+    {
+      websites.map((website, i) => (
+        <article class="row" style={themeStyle(website.theme)} data-reveal>
+          <div class="row__copy">
+            <p class="label">
+              {String(i + 1).padStart(2, '0')} · {website.category}
+            </p>
+            <div class="row__id">
+              {website.icon && <img src={website.icon.src} width="64" height="64" alt="" />}
+              <div>
+                <h2 class="display display--xl">
+                  <a href={website.url}>{website.name}</a>
+                </h2>
+                <p class="soft">{website.tagline}</p>
+              </div>
+            </div>
+            <p class="row__summary">{website.summary}</p>
+            <ul class="row__points">
+              {website.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <a class="btn" href={website.url}>
+              Visit {new URL(website.url).hostname}
+            </a>
+          </div>
+
+          {website.preview && (
+            <a class="row__preview" href={website.url} tabindex="-1" aria-hidden="true">
+              <Image
+                src={website.preview}
+                alt=""
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 60rem) 36rem, 90vw"
+                quality={80}
+              />
+            </a>
+          )}
+        </article>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .list {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.5rem, 0.6rem + 4.2vw, 4rem);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .row__copy {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  .row__id {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+
+  .row__id img {
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .row__id a {
+    text-decoration: none;
+  }
+
+  .row__id a:hover {
+    color: var(--brand);
+  }
+
+  .row__summary {
+    max-width: 34em;
+    font-size: var(--t-lg);
+    line-height: 1.4;
+  }
+
+  .row__points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .row__points li {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--t-sm);
+    color: var(--fg-soft);
+  }
+
+  .row__preview :global(img) {
+    width: 100%;
+    border-radius: 1rem;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 0.7s var(--ease);
+  }
+
+  .row:hover .row__preview :global(img) {
+    transform: translateY(-0.4rem);
+  }
+
+  @media (max-width: 60rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

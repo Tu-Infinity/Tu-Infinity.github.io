@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<title>Weird Asian Foods</title>
+<g stroke="#20152f" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="#ce8cfa">
+<path d="M21 61C-2 42 11 10 41 9C61 8 76 21 76 42L76 64C89 76 77 91 64 81C65 94 51 97 45 86C39 98 22 95 27 81C15 92 0 84 4 72Q6 66 12 70Q20 75 25 64Z"/>
+<path d="M27 81Q30 78 32 73M45 86Q46 81 46 76M64 81Q60 77 59 73" fill="none"/>
+<g transform="rotate(-9 43 42)">
+<path d="M23 31Q28 28 33 31M51 29Q56 25 61 29" fill="none" stroke-width="3.1"/>
+<g fill="white" stroke-width="3.2">
+<path d="M18 40H37C37 53 20 53 18 40Z"/>
+<path d="M46 40H65C65 53 48 53 46 40Z"/>
+</g>
+<path d="M27 40Q27 48 35 47L37 40M55 40Q55 48 63 47L65 40" stroke-width="1.5" fill="#20152f"/>
+<path d="M36 54Q41 59 46 54" stroke-width="3.1" fill="none"/>
+<g fill="#ff7097" stroke="none"><ellipse cx="22" cy="52" rx="5" ry="2.9"/><ellipse cx="56" cy="52" rx="5" ry="2.9"/></g>
+</g>
+<path d="M66 48L83 12Q85 7 89 10Q92 12 89 17L72 49M69 50L92 20Q95 17 97 20Q99 22 96 26L75 54" fill="#ffbe24" stroke-width="3.2"/>
+<path d="M68 56L62 65Q61 68 65 67L74 57" fill="#ffbe24" stroke-width="3"/>
+<path d="M63 68C78 70 78 54 71 58C62 63 58 51 67 46C86 35 99 63 81 73Q76 76 69 76"/>
+</g></svg>
+

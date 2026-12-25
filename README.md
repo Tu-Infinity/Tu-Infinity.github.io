@@ -20,7 +20,8 @@ npm run build   # production build into dist/
 |---|---|
 | Colours, type, spacing | `src/styles/tokens.css` |
 | Name, email, links, navigation | `src/data/site.ts` |
-| Featured website (top of the homepage) | `featured` in `src/data/site.ts` |
+| Websites (one file each) | `src/data/websites/` |
+| Website icons and previews | `src/assets/websites/<slug>/` |
 | Apps (one file each) | `src/data/apps/` |
 | App icons and screenshots | `src/assets/apps/<slug>/` |
 | Photographs | `src/assets/photos/<category>/` |
@@ -38,6 +39,13 @@ npm run build   # production build into dist/
 
 The app then appears on the homepage, the apps index, its own page at `/apps/<slug>/`,
 the support page, the privacy index and the footer.
+
+## Add a website
+
+1. Copy `src/data/websites/weird-asian-foods.ts` to `src/data/websites/<slug>.ts` and edit the text, link and `theme` colours.
+2. Add `src/assets/websites/<slug>/icon.svg` (or `.png`) and a wide screenshot named `preview.webp` (or `.png`).
+
+The website then appears on the Websites page and in the footer. The one with the lowest `order` is the banner on the homepage.
 
 ## Add photographs
 

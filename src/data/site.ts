@@ -13,15 +13,9 @@ export const site = {
     play: 'https://play.google.com/store/apps/dev?id=5300793174573411166',
     x: 'https://x.com/Tu_Infinity_App',
   },
-  /** Shown at the very top of the homepage and in the footer. Leave `summary` empty to hide it. */
-  featured: {
-    name: 'Weird Asian Foods',
-    url: 'https://weirdasianfoods.com/',
-    summary:
-      'Strange, smelly, crunchy and wonderful foods from across Asia. Each one rated on the Dare Scale, with what it tastes like and where to buy it.',
-  },
   nav: [
     { label: 'Apps', href: '/apps/' },
+    { label: 'Websites', href: '/websites/' },
     { label: 'Photography', href: '/photography/' },
     { label: 'About', href: '/about/' },
     { label: 'Support', href: '/support/' },

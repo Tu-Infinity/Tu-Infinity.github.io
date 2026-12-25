@@ -1,18 +1,21 @@
 ---
-import { site } from '../data/site';
+import { themeStyle } from '../data/apps';
+import { websites } from '../data/websites';
 
-const { name, url, summary } = site.featured;
+// The first website (lowest `order`) gets the banner, in its own colours.
+const { name, url, summary, theme, icon } = websites[0];
 const domain = new URL(url).hostname;
 ---
 
 <aside class="featured wrap" aria-label={`Featured website: ${name}`}>
-  <a class="featured__card" href={url}>
+  <a class="featured__card" href={url} style={themeStyle(theme)}>
     <span class="featured__copy">
       <span class="label featured__label">My website</span>
       <span class="display display--2xl">{name}</span>
-      {summary && <span class="lede">{summary}</span>}
+      <span class="lede featured__summary">{summary}</span>
+      <span class="btn featured__btn">Visit {domain}</span>
     </span>
-    <span class="btn featured__btn">Visit {domain}</span>
+    {icon && <img class="featured__mascot" src={icon.src} width="240" height="240" alt="" />}
   </a>
 </aside>
 
@@ -22,33 +25,56 @@ const domain = new URL(url).hostname;
   }
 
   .featured__card {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: var(--s-3) var(--s-4);
     padding: clamp(1.5rem, 0.8rem + 3vw, 3.25rem);
     border-radius: var(--radius-lg);
-    background: var(--brand);
-    color: var(--on-brand);
+    background: var(--bg);
+    color: var(--fg);
     text-decoration: none;
   }
 
   .featured__copy {
     display: grid;
     gap: var(--s-2);
+    justify-items: start;
   }
 
   .featured__label {
-    color: inherit;
+    color: var(--accent);
+  }
+
+  .featured__summary {
+    color: var(--fg-soft);
   }
 
   .featured__btn {
-    --btn-bg: var(--on-brand);
-    --btn-fg: var(--brand);
+    margin-top: var(--s-1);
+  }
+
+  .featured__mascot {
+    width: clamp(6rem, 18vw, 15rem);
+    height: auto;
+    transition: transform 0.6s var(--ease);
   }
 
   .featured__card:hover .featured__btn {
     transform: translateY(-2px);
+  }
+
+  .featured__card:hover .featured__mascot {
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  @media (max-width: 40rem) {
+    .featured__card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .featured__mascot {
+      order: -1;
+    }
   }
 </style>
