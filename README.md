@@ -20,6 +20,7 @@ npm run build   # production build into dist/
 |---|---|
 | Colours, type, spacing | `src/styles/tokens.css` |
 | Name, email, links, navigation | `src/data/site.ts` |
+| Featured website (top of the homepage) | `featured` in `src/data/site.ts` |
 | Apps (one file each) | `src/data/apps/` |
 | App icons and screenshots | `src/assets/apps/<slug>/` |
 | Photographs | `src/assets/photos/<category>/` |

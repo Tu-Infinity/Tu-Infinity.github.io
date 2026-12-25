@@ -1,0 +1,54 @@
+---
+import { site } from '../data/site';
+
+const { name, url, summary } = site.featured;
+const domain = new URL(url).hostname;
+---
+
+<aside class="featured wrap" aria-label={`Featured website: ${name}`}>
+  <a class="featured__card" href={url}>
+    <span class="featured__copy">
+      <span class="label featured__label">My website</span>
+      <span class="display display--2xl">{name}</span>
+      {summary && <span class="lede">{summary}</span>}
+    </span>
+    <span class="btn featured__btn">Visit {domain}</span>
+  </a>
+</aside>
+
+<style>
+  .featured {
+    padding-top: var(--s-2);
+  }
+
+  .featured__card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-4);
+    padding: clamp(1.5rem, 0.8rem + 3vw, 3.25rem);
+    border-radius: var(--radius-lg);
+    background: var(--brand);
+    color: var(--on-brand);
+    text-decoration: none;
+  }
+
+  .featured__copy {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .featured__label {
+    color: inherit;
+  }
+
+  .featured__btn {
+    --btn-bg: var(--on-brand);
+    --btn-fg: var(--brand);
+  }
+
+  .featured__card:hover .featured__btn {
+    transform: translateY(-2px);
+  }
+</style>

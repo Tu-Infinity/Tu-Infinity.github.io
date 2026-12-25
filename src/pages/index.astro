@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import FeaturedSite from '../components/FeaturedSite.astro';
 import LoopHero from '../components/LoopHero.astro';
 import AppIcon from '../components/AppIcon.astro';
 import PlayButton from '../components/PlayButton.astro';
@@ -35,6 +36,8 @@ const jsonLd = [
 ---
 
 <Base jsonLd={jsonLd}>
+  <FeaturedSite />
+
   <section class="hero wrap">
     <p class="label label--brand" data-reveal>{site.name} · independent studio · {site.location}</p>
     <h1 class="display display--2xl hero__title" data-reveal style="--i:1">

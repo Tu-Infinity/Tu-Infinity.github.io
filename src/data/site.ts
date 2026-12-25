@@ -13,6 +13,12 @@ export const site = {
     play: 'https://play.google.com/store/apps/dev?id=5300793174573411166',
     x: 'https://x.com/Tu_Infinity_App',
   },
+  /** Shown at the very top of the homepage and in the footer. Leave `summary` empty to hide it. */
+  featured: {
+    name: 'Weird Asian Foods',
+    url: 'https://weirdasianfoods.com/',
+    summary: '',
+  },
   nav: [
     { label: 'Apps', href: '/apps/' },
     { label: 'Photography', href: '/photography/' },
