@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import FeaturedSite from '../components/FeaturedSite.astro';
+import Featured from '../components/Featured.astro';
 import LoopHero from '../components/LoopHero.astro';
 import AppIcon from '../components/AppIcon.astro';
 import PlayButton from '../components/PlayButton.astro';
@@ -9,8 +9,14 @@ import ScoreBoard from '../components/ScoreBoard.astro';
 import PhotoStrip from '../components/PhotoStrip.astro';
 import Mascot from '../components/Mascot.astro';
 import { apps, themeStyle } from '../data/apps';
+import { mods } from '../data/mods';
 import { site } from '../data/site';
+import { websites } from '../data/websites';
 import { hasRealPhotos } from '../lib/photos';
+
+// The first of each (lowest `order`) gets a banner at the top.
+const [mod] = mods;
+const [website] = websites;
 
 const flagship = apps.find((app) => app.flagship) ?? apps[0];
 const others = apps.filter((app) => app !== flagship);
@@ -36,7 +42,8 @@ const jsonLd = [
 ---
 
 <Base jsonLd={jsonLd}>
-  <FeaturedSite />
+  <Featured {...mod} label="My mod · GTA V" cta={`Get it on ${mod.host}`} />
+  <Featured {...website} label="My website" cta={`Visit ${new URL(website.url).hostname}`} />
 
   <section class="hero wrap">
     <p class="label label--brand" data-reveal>{site.name} · independent studio · {site.location}</p>

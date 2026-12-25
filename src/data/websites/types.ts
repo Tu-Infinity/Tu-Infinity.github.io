@@ -9,7 +9,7 @@ export interface WebsiteEntry {
   tagline: string;
   /** One or two sentences */
   summary: string;
-  /** Lower numbers come first. The first website is also the banner on the homepage. */
+  /** Lower numbers come first. The first website is also a banner on the homepage. */
   order: number;
   category: string;
   /** Short highlights shown as pills */

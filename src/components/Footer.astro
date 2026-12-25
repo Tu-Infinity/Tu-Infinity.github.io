@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import { site } from '../data/site';
 import { apps } from '../data/apps';
+import { mods } from '../data/mods';
 import { websites } from '../data/websites';
 
 const year = new Date().getFullYear();
@@ -30,6 +31,13 @@ const year = new Date().getFullYear();
           <ul class="list">
             {websites.map((website) => <li><a href={website.url}>{website.name}</a></li>)}
             <li><a href="/websites/">All websites</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="label">Mods</h2>
+          <ul class="list">
+            {mods.map((mod) => <li><a href={mod.url}>{mod.name}</a></li>)}
+            <li><a href="/mods/">All mods</a></li>
           </ul>
         </div>
         <div>
@@ -82,7 +90,7 @@ const year = new Date().getFullYear();
 
   .cols {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: var(--s-3);
   }
 
@@ -107,6 +115,13 @@ const year = new Date().getFullYear();
   @media (max-width: 56rem) {
     .top {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--s-4);
     }
   }
 

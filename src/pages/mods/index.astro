@@ -1,0 +1,203 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { themeStyle } from '../../data/apps';
+import { mods } from '../../data/mods';
+import { site } from '../../data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: mods.map((mod, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: mod.name,
+    url: mod.url,
+  })),
+};
+---
+
+<Base
+  title="Mods"
+  description={`Mods by ${site.name}: ${mods.map((mod) => mod.name).join(', ')}.`}
+  jsonLd={jsonLd}
+>
+  <section class="wrap intro">
+    <p class="label label--brand" data-reveal>
+      Mods · {String(mods.length).padStart(2, '0')} published
+    </p>
+    <h1 class="display display--3xl" data-reveal style="--i:1">Mods.</h1>
+    <p class="lede soft" data-reveal style="--i:2">Things I’ve made for games.</p>
+  </section>
+
+  <section class="wrap list">
+    {
+      mods.map((mod, i) => (
+        <article class="row" style={themeStyle(mod.theme)} data-reveal>
+          <div class="row__copy">
+            <p class="label">
+              {String(i + 1).padStart(2, '0')} · {mod.game} · {mod.category} · v{mod.version}
+            </p>
+            <h2 class="display display--2xl">
+              <a href={mod.url}>{mod.name}</a>
+            </h2>
+            <p class="row__summary">{mod.summary}</p>
+            <a class="btn" href={mod.url}>
+              Get it on {mod.host}
+            </a>
+          </div>
+
+          {mod.preview && (
+            <a class="row__preview" href={mod.url} tabindex="-1" aria-hidden="true">
+              <Image
+                src={mod.preview}
+                alt=""
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 60rem) 36rem, 90vw"
+                quality={80}
+              />
+            </a>
+          )}
+
+          <div class="row__wide">
+            <h3 class="label">{mod.modesTitle}</h3>
+            <ol class="modes">
+              {mod.modes.map((mode) => (
+                <li>
+                  <strong>{mode.title}</strong>
+                  <span class="soft">{mode.body}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="row__wide">
+            <h3 class="label">Settings</h3>
+            <dl class="settings">
+              {mod.settings.map((setting) => (
+                <div>
+                  <dt>{setting.title}</dt>
+                  <dd class="soft">{setting.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(2rem, 1rem + 5vw, 5.5rem) var(--s-5);
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .list {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.5rem, 0.6rem + 4.2vw, 4rem);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .row__copy {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+
+  .row h2 a {
+    text-decoration: none;
+  }
+
+  .row h2 a:hover {
+    color: var(--brand);
+  }
+
+  .row__summary {
+    max-width: 34em;
+    font-size: var(--t-lg);
+    line-height: 1.4;
+  }
+
+  .row__wide {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  /* Ruled like the mod's own menu */
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--line);
+    background: var(--line);
+  }
+
+  .modes li {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    background: var(--bg);
+  }
+
+  .modes strong,
+  .settings dt {
+    font-size: var(--t-lg);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .settings dd {
+    margin-top: 0.35rem;
+  }
+
+  .row__preview :global(img) {
+    width: 100%;
+    border-radius: 0.35rem;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 0.7s var(--ease);
+  }
+
+  .row:hover .row__preview :global(img) {
+    transform: translateY(-0.4rem);
+  }
+
+  @media (max-width: 60rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .modes,
+    .settings {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .modes,
+    .settings {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,19 +1,28 @@
 ---
-import { themeStyle } from '../data/apps';
-import { websites } from '../data/websites';
+import type { ImageMetadata } from 'astro';
+import { themeStyle, type AppTheme } from '../data/apps';
 
-// The first website (lowest `order`) gets the banner, in its own colours.
-const { name, url, summary, theme, icon } = websites[0];
-const domain = new URL(url).hostname;
+// A homepage banner in the featured project's own colours.
+interface Props {
+  label: string;
+  name: string;
+  url: string;
+  summary: string;
+  cta: string;
+  theme: AppTheme;
+  icon?: ImageMetadata;
+}
+
+const { label, name, url, summary, cta, theme, icon } = Astro.props;
 ---
 
-<aside class="featured wrap" aria-label={`Featured website: ${name}`}>
+<aside class="featured wrap" aria-label={`${label}: ${name}`}>
   <a class="featured__card" href={url} style={themeStyle(theme)}>
     <span class="featured__copy">
-      <span class="label featured__label">My website</span>
+      <span class="label featured__label">{label}</span>
       <span class="display display--2xl">{name}</span>
       <span class="lede featured__summary">{summary}</span>
-      <span class="btn featured__btn">Visit {domain}</span>
+      <span class="btn featured__btn">{cta}</span>
     </span>
     {icon && <img class="featured__mascot" src={icon.src} width="240" height="240" alt="" />}
   </a>
@@ -57,6 +66,7 @@ const domain = new URL(url).hostname;
   .featured__mascot {
     width: clamp(6rem, 18vw, 15rem);
     height: auto;
+    border-radius: 6%;
     transition: transform 0.6s var(--ease);
   }
 

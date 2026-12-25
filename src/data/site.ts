@@ -16,6 +16,7 @@ export const site = {
   nav: [
     { label: 'Apps', href: '/apps/' },
     { label: 'Websites', href: '/websites/' },
+    { label: 'Mods', href: '/mods/' },
     { label: 'Photography', href: '/photography/' },
     { label: 'About', href: '/about/' },
     { label: 'Support', href: '/support/' },

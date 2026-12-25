@@ -22,6 +22,8 @@ npm run build   # production build into dist/
 | Name, email, links, navigation | `src/data/site.ts` |
 | Websites (one file each) | `src/data/websites/` |
 | Website icons and previews | `src/assets/websites/<slug>/` |
+| Mods (one file each) | `src/data/mods/` |
+| Mod icons and previews | `src/assets/mods/<slug>/` |
 | Apps (one file each) | `src/data/apps/` |
 | App icons and screenshots | `src/assets/apps/<slug>/` |
 | Photographs | `src/assets/photos/<category>/` |
@@ -45,7 +47,14 @@ the support page, the privacy index and the footer.
 1. Copy `src/data/websites/weird-asian-foods.ts` to `src/data/websites/<slug>.ts` and edit the text, link and `theme` colours.
 2. Add `src/assets/websites/<slug>/icon.svg` (or `.png`) and a wide screenshot named `preview.webp` (or `.png`).
 
-The website then appears on the Websites page and in the footer. The one with the lowest `order` is the banner on the homepage.
+The website then appears on the Websites page and in the footer. The one with the lowest `order` is the second banner on the homepage.
+
+## Add a mod
+
+1. Copy `src/data/mods/pedestrian-control.ts` to `src/data/mods/<slug>.ts` and edit the text, link and `theme` colours.
+2. Add `src/assets/mods/<slug>/icon.svg` (or `.png`) and a wide picture or screenshot named `preview.webp` (or `.png`, `.jpg`, `.svg`).
+
+The mod then appears on the Mods page and in the footer. The one with the lowest `order` is the banner at the very top of the homepage.
 
 ## Add photographs
 
