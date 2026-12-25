@@ -17,7 +17,8 @@ export const site = {
   featured: {
     name: 'Weird Asian Foods',
     url: 'https://weirdasianfoods.com/',
-    summary: '',
+    summary:
+      'Strange, smelly, crunchy and wonderful foods from across Asia. Each one rated on the Dare Scale, with what it tastes like and where to buy it.',
   },
   nav: [
     { label: 'Apps', href: '/apps/' },
